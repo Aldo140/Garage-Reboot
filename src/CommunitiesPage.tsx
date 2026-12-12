@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, MapPin, Truck, ArrowLeft, ChevronRight } from 'lucide-react';
 import { TOWNS, CORRIDOR_LABELS, driveLabel, type Corridor } from './towns';
 import { Analytics } from './analytics';
+import { StickyMobileBar, TEL_HREF, SMS_HREF, PHONE_DISPLAY } from './Story';
 
 const CORRIDOR_ORDER: Corridor[] = ['north', 'south', 'east', 'northeast', 'west', 'foothills'];
 
@@ -241,12 +242,29 @@ export default function CommunitiesPage() {
             Call us — if we can drive it, <span className="text-brand-orange">we'll do it.</span>
           </p>
         </div>
-        <a
-          href="/#contact"
-          className="shrink-0 inline-flex items-center gap-2 bg-brand-orange text-white px-8 py-4 font-black text-sm uppercase tracking-widest hover:opacity-90 transition-opacity"
-        >
-          Get Free Quote <ArrowRight size={15} />
-        </a>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <a
+            href="/#contact"
+            onClick={() => Analytics.bookCTA('communities-bottom')}
+            className="inline-flex min-h-[48px] items-center gap-2 bg-brand-orange text-white px-8 py-4 font-black text-sm uppercase tracking-widest hover:opacity-90 transition-opacity"
+          >
+            Get Free Quote <ArrowRight size={15} />
+          </a>
+          <a
+            href={TEL_HREF}
+            onClick={() => Analytics.phoneClick()}
+            className="inline-flex min-h-[48px] items-center gap-2 border-2 border-white/30 text-white px-8 py-4 font-black text-sm uppercase tracking-widest hover:bg-white hover:text-brand-navy transition-colors"
+          >
+            Call {PHONE_DISPLAY}
+          </a>
+          <a
+            href={SMS_HREF}
+            onClick={() => Analytics.smsClick()}
+            className="inline-flex min-h-[48px] items-center gap-2 border-2 border-brand-green text-brand-green px-8 py-4 font-black text-sm uppercase tracking-widest hover:bg-brand-green hover:text-white transition-colors"
+          >
+            Text a Photo
+          </a>
+        </div>
       </div>
 
       {/* Footer */}
@@ -254,6 +272,8 @@ export default function CommunitiesPage() {
         <span>© {new Date().getFullYear()} Garage Reboot · Calgary, AB</span>
         <Link to="/" className="hover:text-brand-orange transition-colors">← Main Site</Link>
       </div>
+      <div className="h-[76px] md:hidden" aria-hidden="true" />
+      <StickyMobileBar />
     </div>
   );
 }

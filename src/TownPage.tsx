@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { MapPin, Truck, Star, ArrowRight, Check, Phone } from 'lucide-react';
 import { TOWNS, SERVICES, driveLabel, type Corridor } from './towns';
 import { Analytics } from './analytics';
+import { StickyMobileBar, TEL_HREF, SMS_HREF, PHONE_DISPLAY } from './Story';
 
 const CORRIDOR_CONTEXT: Record<Corridor, { route: string; note: string }> = {
   north:     { route: 'Hwy 2 North (QEII Highway)', note: 'One of our most active corridors — same-day service is often available for communities within an hour of Calgary.' },
@@ -124,10 +125,18 @@ export default function TownPage() {
               Get Free Quote <ArrowRight size={16} />
             </a>
             <a
-              href="tel:5872290648"
-              className="inline-flex items-center gap-2 border-2 border-brand-navy text-brand-navy px-7 py-3.5 font-black uppercase tracking-widest text-sm rounded-sm hover:bg-brand-navy hover:text-white transition-all"
+              href={TEL_HREF}
+              onClick={() => Analytics.phoneClick()}
+              className="inline-flex min-h-[48px] items-center gap-2 border-2 border-brand-navy text-brand-navy px-7 py-3.5 font-black uppercase tracking-widest text-sm rounded-sm hover:bg-brand-navy hover:text-white transition-all"
             >
-              <Phone size={16} /> Call Now
+              <Phone size={16} /> Call {PHONE_DISPLAY}
+            </a>
+            <a
+              href={SMS_HREF}
+              onClick={() => Analytics.smsClick()}
+              className="inline-flex min-h-[48px] items-center gap-2 bg-brand-navy text-white px-7 py-3.5 font-black uppercase tracking-widest text-sm rounded-sm hover:bg-brand-green transition-colors"
+            >
+              Text a Photo for a Quote
             </a>
           </div>
         </div>
@@ -136,7 +145,7 @@ export default function TownPage() {
       {/* Trust bar */}
       <div className="bg-brand-navy text-white py-4 px-4">
         <div className="max-w-4xl mx-auto flex flex-wrap gap-6 items-center justify-center text-[11px] font-black uppercase tracking-widest">
-          {['5-Star Google Rated', 'Free Quotes', 'Same-Day Available', 'Dump Fees Included', '100% Calgarian Owned'].map((t) => (
+          {['Free Quotes', 'Junk Removal From $80', 'Same-Day When Available', 'Dump Fees Included', '100% Calgarian Owned'].map((t) => (
             <span key={t} className="flex items-center gap-1.5">
               <Star size={11} className="fill-brand-orange text-brand-orange" /> {t}
             </span>
@@ -199,14 +208,24 @@ export default function TownPage() {
             Ready to Reclaim Your Space?
           </h2>
           <p className="text-white/60 mb-8 max-w-md mx-auto">
-            Book your free {town.name} garage cleanout quote. Most jobs confirmed within a few hours.
+            Book your free {town.name} garage cleanout quote — or text us a photo and we will price it from that.
           </p>
-          <a
-            href="/#contact"
-            className="inline-flex items-center gap-2 bg-brand-orange text-white px-10 py-4 font-black uppercase tracking-widest text-sm rounded-sm hover:opacity-90 transition-opacity shadow-xl"
-          >
-            Book Free Quote <ArrowRight size={16} />
-          </a>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a
+              href="/#contact"
+              onClick={() => Analytics.bookCTA('town-bottom')}
+              className="inline-flex min-h-[48px] items-center gap-2 bg-brand-orange text-white px-10 py-4 font-black uppercase tracking-widest text-sm rounded-sm hover:opacity-90 transition-opacity shadow-xl"
+            >
+              Book Free Quote <ArrowRight size={16} />
+            </a>
+            <a
+              href={SMS_HREF}
+              onClick={() => Analytics.smsClick()}
+              className="inline-flex min-h-[48px] items-center gap-2 border-2 border-white/40 text-white px-10 py-4 font-black uppercase tracking-widest text-sm rounded-sm hover:bg-white hover:text-brand-navy transition-colors"
+            >
+              Text a Photo
+            </a>
+          </div>
         </div>
       </section>
 
@@ -261,6 +280,8 @@ export default function TownPage() {
         © {new Date().getFullYear()} Garage Reboot · Calgary, Alberta ·{' '}
         <Link to="/" className="hover:text-brand-orange transition-colors">garagereboot.vercel.app</Link>
       </footer>
+      <div className="h-[76px] md:hidden" aria-hidden="true" />
+      <StickyMobileBar />
     </div>
   );
 }

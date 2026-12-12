@@ -40,6 +40,10 @@ export const Analytics = {
   phoneClick: () =>
     trackEvent('phone_click', { event_category: 'contact', value: 1 }),
 
+  /** Text-message (SMS) link clicked — e.g. "Text a photo for a quote" */
+  smsClick: () =>
+    trackEvent('sms_click', { event_category: 'contact', value: 1 }),
+
   /** Google review link clicked */
   reviewClick: () =>
     trackEvent('review_link_click', { event_category: 'engagement' }),

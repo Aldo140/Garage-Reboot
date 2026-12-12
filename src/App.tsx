@@ -5,9 +5,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence, useScroll, useTransform, useInView } from 'motion/react';
+import { motion, AnimatePresence, useScroll, useTransform, useInView, useReducedMotion } from 'motion/react';
 import { TOWNS, CORRIDOR_LABELS, driveLabel, type Corridor } from './towns';
 import { Analytics } from './analytics';
+import { StoryJourney, StickyMobileBar, TEL_HREF, SMS_HREF, PHONE_DISPLAY } from './Story';
 import wideLandingImg from '@/images/hero/wide-banner.webp';
 import logoImg from '@/images/logo.png';
 const heroBeforeImg = '/images/hero/before.webp';
@@ -187,10 +188,12 @@ const Hero = () => {
 
   // Mobile slideshow (timer-driven, low frequency — fine as state)
   const [slideIdx, setSlideIdx] = useState(0);
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
+    if (reduceMotion) return;
     const t = setInterval(() => setSlideIdx(i => (i + 1) % HERO_SLIDES.length), 3600);
     return () => clearInterval(t);
-  }, []);
+  }, [reduceMotion]);
 
   useEffect(() => {
     const prev = document.body.style.cursor;
@@ -333,6 +336,26 @@ const Hero = () => {
           <div className="absolute top-3 right-3 z-10 flex items-center gap-2 bg-brand-orange/95 text-white px-3 py-1.5 rounded-full font-black text-[9px] uppercase tracking-widest shadow-lg backdrop-blur-sm">
             Calgary Garages
           </div>
+
+          {/* Before / After — the payoff, no hover needed on mobile */}
+          {(slideIdx === 0 || slideIdx === 1) && (
+            <div
+              aria-live="polite"
+              className={`absolute top-3 left-3 z-10 rounded-full px-3 py-1.5 font-black text-[10px] uppercase tracking-[0.25em] text-white shadow-lg ${
+                slideIdx === 0 ? 'bg-brand-orange/95' : 'bg-brand-green/95'
+              }`}
+            >
+              {slideIdx === 0 ? 'Before' : 'After ✓'}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setSlideIdx(slideIdx === 0 ? 1 : 0)}
+            aria-label={slideIdx === 0 ? 'See the after photo' : 'See the before photo'}
+            className="absolute bottom-12 right-3 z-10 min-h-[44px] rounded-full bg-brand-navy/85 px-4 py-2.5 font-black text-[10px] uppercase tracking-widest text-white backdrop-blur-sm active:scale-95"
+          >
+            {slideIdx === 0 ? 'See after →' : '← See before'}
+          </button>
         </div>
       </div>
 
@@ -349,7 +372,7 @@ const Hero = () => {
           height="934"
           style={{ y: imgY }}
           className="absolute inset-0 w-full h-[115%] object-cover"
-          fetchpriority="high"
+          fetchPriority="high"
         />
 
         {/* After — revealed only inside the cursor circle */}
@@ -490,17 +513,35 @@ const Hero = () => {
               className="relative z-10 grid grid-cols-2 gap-2 sm:flex sm:gap-4 mb-4 sm:mb-12"
             >
               <a
-                href="#contact"
-                onClick={() => Analytics.bookCTA('hero')}
-                className="bg-brand-orange text-white px-4 sm:px-10 py-3.5 sm:py-5 rounded-xl font-black text-sm sm:text-lg uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all shadow-2xl shadow-brand-orange/30 text-center"
+                href={TEL_HREF}
+                onClick={() => Analytics.phoneClick()}
+                className="flex min-h-[52px] items-center justify-center bg-brand-orange text-white px-4 sm:px-10 py-3.5 sm:py-5 rounded-xl font-black text-sm sm:text-lg uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all shadow-2xl shadow-brand-orange/30 text-center"
               >
-                Book Now
+                Call Now
               </a>
               <a
-                href="#gallery"
-                className="bg-transparent text-white border-2 border-white/25 px-4 sm:px-10 py-3.5 sm:py-5 rounded-xl font-black text-sm sm:text-lg uppercase tracking-wider hover:bg-white/10 active:scale-95 transition-all text-center"
+                href={SMS_HREF}
+                onClick={() => Analytics.smsClick()}
+                className="flex min-h-[52px] items-center justify-center bg-white text-brand-navy px-4 sm:px-10 py-3.5 sm:py-5 rounded-xl font-black text-sm sm:text-lg uppercase tracking-wider hover:bg-brand-green hover:text-white active:scale-95 transition-all text-center"
               >
-                Before/After
+                Text a Photo
+              </a>
+            </motion.div>
+
+            {/* Price anchors — the offer, above the fold */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.5 }}
+              className="relative z-10 mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] sm:text-sm font-bold text-white/85"
+            >
+              <span>Junk removal <span className="text-brand-green">from $80</span></span>
+              <span aria-hidden="true" className="text-white/30">·</span>
+              <span>Cleanouts <span className="text-brand-green">from $250</span></span>
+              <span aria-hidden="true" className="text-white/30">·</span>
+              <span>Same-day when crew is available</span>
+              <a href="#contact" onClick={() => Analytics.bookCTA('hero-quote-link')} className="underline decoration-brand-orange decoration-2 underline-offset-4 hover:text-brand-orange">
+                Or get a free quote online
               </a>
             </motion.div>
 
@@ -525,18 +566,18 @@ const Hero = () => {
             >
               {/* Avatars + stars */}
               <div className="flex min-h-[70px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.045] p-3 sm:min-h-0 sm:border-0 sm:bg-transparent sm:p-0 shrink-0">
-                <div className="flex -space-x-2 shrink-0">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="w-7 h-7 sm:w-9 sm:h-9 rounded-full border-2 border-brand-navy overflow-hidden bg-gray-600 shrink-0">
-                      <img src={`https://i.pravatar.cc/100?img=${i + 10}`} alt="" width="100" height="100" className="w-full h-full object-cover" />
+                <div className="flex -space-x-2 shrink-0" aria-hidden="true">
+                  {['SJ', 'MT', 'LR', 'AB'].map((ini, i) => (
+                    <div key={ini} className={`flex w-7 h-7 sm:w-9 sm:h-9 items-center justify-center rounded-full border-2 border-brand-navy text-[9px] font-black text-white shrink-0 ${i % 2 ? 'bg-brand-green' : 'bg-brand-orange'}`}>
+                      {ini}
                     </div>
                   ))}
                 </div>
                 <div>
-                  <div className="flex text-brand-orange">
+                  <div className="flex text-brand-orange" aria-hidden="true">
                     {[...Array(5)].map((_, i) => <Star key={i} fill="currentColor" size={10} />)}
                   </div>
-                  <p className="text-[9px] font-black text-white/40 uppercase tracking-widest mt-0.5">120+ Families</p>
+                  <p className="text-[9px] font-black text-white/50 uppercase tracking-widest mt-0.5">Calgary &amp; Area Neighbours</p>
                 </div>
               </div>
 
@@ -552,8 +593,8 @@ const Hero = () => {
               >
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-base sm:text-xl font-black text-white leading-none">5.0</span>
-                    <span className="text-[9px] font-black text-brand-orange uppercase tracking-widest">★ Google</span>
+                    <span className="text-base sm:text-xl font-black text-white leading-none">Google</span>
+                    <span className="text-[9px] font-black text-brand-orange uppercase tracking-widest">★ Reviews</span>
                   </div>
                   <span className="text-[8px] font-black text-white/30 uppercase tracking-widest">Leave a review ↗</span>
                 </div>
@@ -589,9 +630,7 @@ const Hero = () => {
           "I can finally park my car in the garage again. Absolutely unbelievable transformation!"
         </p>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-gray-200 overflow-hidden shrink-0">
-            <img src="https://i.pravatar.cc/100?img=11" alt="Sarah J." width="100" height="100" className="w-full h-full object-cover" />
-          </div>
+          <div className="flex w-8 h-8 items-center justify-center rounded-full bg-brand-orange text-[10px] font-black text-white shrink-0" aria-hidden="true">SJ</div>
           <div>
             <p className="text-brand-navy text-xs font-black uppercase tracking-tight leading-none">Sarah J.</p>
             <p className="text-gray-500 text-[10px] font-medium mt-0.5">Calgary, AB · Google Review</p>
@@ -846,9 +885,9 @@ const TruckDivider = () => {
             className="sm:ml-auto flex gap-6 sm:gap-10"
           >
             {[
-              { val: '120+', label: 'Jobs Done' },
-              { val: '5.0★', label: 'Google' },
-              { val: '<1hr', label: 'Response' },
+              { val: 'From $80', label: 'Junk Removal' },
+              { val: '47+', label: 'Communities' },
+              { val: 'Free', label: 'Quotes' },
             ].map(s => (
               <div key={s.label} className="text-center">
                 <div className="font-display text-xl sm:text-2xl font-black text-brand-navy leading-none">{s.val}</div>
@@ -901,7 +940,7 @@ const Pricing = () => {
     { q: "Do you take large appliances — fridges, stoves, old hot tubs?", a: "Yes. Appliances are included in all Junk & Haul tiers. Hot tubs may require an add-on due to disassembly — just mention it when booking and we'll quote it upfront." },
     { q: "Is there a minimum charge?", a: "Our minimum job is $80 (mini load). Labor-only bookings start at 2 hours ($120–$160). No charge for a quote." },
     { q: "Do I need to sort or bag items before you arrive?", a: "Nope. We sort on-site — just point us to what goes and we'll handle the rest. If you want to keep anything specific, flag it and we won't touch it." },
-    { q: "How far ahead do I need to book?", a: "Same-day bookings are available when crew is free (call for fastest response). Online scheduling is open 24/7 — most jobs confirm within a few hours." },
+    { q: "How far ahead do I need to book?", a: "Same-day bookings are available when crew is free (call for fastest response). Online quote requests are open 24/7." },
     { q: "Do you recycle or donate items?", a: "Yes. We go to donation centres first whenever items are in good condition. Recyclables go to proper facilities. The landfill is always our last resort." },
   ];
 
@@ -1155,8 +1194,8 @@ const ServiceArea = () => {
   const stats = [
     { val: '3hr', label: 'Drive Radius' },
     { val: '47+', label: 'Communities' },
-    { val: '<1hr', label: 'Response' },
-    { val: '5.0', label: 'Google Rated' },
+    { val: 'Free', label: 'Quotes' },
+    { val: '$80+', label: 'Junk Removal' },
   ];
 
   return (
@@ -1221,7 +1260,7 @@ const ServiceArea = () => {
                 <div key={s.label} className="rounded-xl border border-brand-navy/10 bg-white px-3 py-4 shadow-sm">
                   <div className="flex items-center gap-1.5">
                     <div className="font-display text-3xl sm:text-4xl font-black text-brand-navy leading-none">{s.val}</div>
-                    {s.label === 'Google Rated' && <Star size={16} className="fill-brand-orange text-brand-orange" />}
+                    {s.label === 'Junk Removal' && <Star size={16} className="fill-brand-orange text-brand-orange" />}
                   </div>
                   <div className="text-[9px] font-black text-brand-navy/[0.42] uppercase tracking-widest mt-2">{s.label}</div>
                 </div>
@@ -1477,7 +1516,7 @@ const ServiceArea = () => {
           <div>
             <p className="text-brand-navy/70 font-black text-[10px] uppercase tracking-[0.4em] mb-2">Direct Line to Dispatch</p>
             <a
-              href="tel:5872290648"
+              href={TEL_HREF}
               onClick={() => Analytics.phoneClick()}
               className="font-display font-black tracking-tighter text-white block hover:opacity-85 transition-opacity"
               style={{ fontSize: 'clamp(36px, 6vw, 80px)' }}
@@ -1499,16 +1538,34 @@ const ServiceArea = () => {
 };
 
 const ContactForm = () => {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', details: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', area: '', details: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+    setErrors(prev => ({ ...prev, [name]: '' }));
+  };
+
+  const validate = () => {
+    const next: Record<string, string> = {};
+    if (!form.service) next.service = 'Choose the service you need.';
+    if (!form.area.trim()) next.area = 'Tell us your neighbourhood or postal code so we can plan the route.';
+    if (!form.name.trim()) next.name = 'We need a name for the quote.';
+    if (form.phone.replace(/\D/g, '').length < 10) next.phone = 'Enter a 10-digit phone number we can call or text.';
+    if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = 'That email does not look complete — or leave it blank.';
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validate()) {
+      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return;
+    }
     setStatus('sending');
     try {
       const fd = new FormData();
@@ -1519,6 +1576,7 @@ const ContactForm = () => {
       fd.append('Email', form.email);
       fd.append('Phone', form.phone);
       fd.append('Service', form.service);
+      fd.append('Area', form.area);
       fd.append('Details', form.details);
 
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -1530,7 +1588,7 @@ const ContactForm = () => {
       if (data.success) {
         Analytics.formSubmit(form.service);
         setStatus('success');
-        setForm({ name: '', email: '', phone: '', service: '', details: '' });
+        setForm({ name: '', email: '', phone: '', service: '', area: '', details: '' });
       } else {
         setErrorMsg(data.message ?? 'Unknown error');
         console.error('Web3Forms error:', data);
@@ -1541,6 +1599,13 @@ const ContactForm = () => {
       setStatus('error');
     }
   };
+
+  const fieldError = (id: string) =>
+    errors[id] ? (
+      <p id={`${id}-error`} role="alert" className="mt-2 text-sm font-bold text-red-600">
+        {errors[id]}
+      </p>
+    ) : null;
 
   if (status === 'success') {
     return (
@@ -1560,12 +1625,18 @@ const ContactForm = () => {
               <h2 className="font-display text-5xl md:text-8xl font-black uppercase tracking-tighter leading-none text-brand-navy mb-4">
                 Quote <span className="text-brand-orange">Sent!</span>
               </h2>
-              <p className="text-gray-500 font-bold uppercase tracking-widest text-sm mb-10">
-                We'll be in touch within 30 minutes.
+              <p className="mx-auto mb-4 max-w-md font-medium leading-relaxed text-gray-600">
+                Thanks — your request is in. We will call or text the number you gave us to talk through the job and price.
+              </p>
+              <p className="mb-10 text-sm font-bold uppercase tracking-widest text-gray-500">
+                Have photos?{' '}
+                <a href={SMS_HREF} onClick={() => Analytics.smsClick()} className="text-brand-orange underline underline-offset-4">
+                  Text them to {PHONE_DISPLAY}
+                </a>
               </p>
               <button
                 onClick={() => setStatus('idle')}
-                className="bg-brand-navy text-white px-10 py-4 rounded-xl font-black text-sm uppercase tracking-widest hover:bg-brand-orange transition-all"
+                className="min-h-[48px] bg-brand-navy text-white px-10 py-4 rounded-xl font-black text-sm uppercase tracking-widest hover:bg-brand-orange transition-all"
               >
                 Send Another Request
               </button>
@@ -1579,43 +1650,32 @@ const ContactForm = () => {
   return (
     <section id="contact" className="py-24 bg-white">
       <div className="max-w-5xl mx-auto px-4 md:px-6">
-        <div className="bg-gray-50 rounded-sm p-10 md:p-20 border border-gray-100 relative overflow-hidden">
+        <div className="bg-gray-50 rounded-sm p-6 sm:p-10 md:p-20 border border-gray-100 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-brand-orange/5 rounded-full -mr-32 -mt-32 blur-3xl" />
 
           <div className="relative z-10">
-            <div className="text-center mb-16">
+            <div className="text-center mb-12">
               <div className="text-brand-orange font-black uppercase text-xs tracking-[0.4em] mb-4">Start Reboot</div>
               <h2 className="font-display text-5xl md:text-8xl font-black mb-4 uppercase tracking-tighter leading-none text-brand-navy">
                 Get A <span className="text-brand-orange">Quote</span>
               </h2>
-              <p className="text-gray-500 font-bold uppercase tracking-widest text-sm italic">Response time: ~30 Minutes</p>
+              <p className="mx-auto max-w-md font-medium leading-relaxed text-gray-500">
+                Six quick answers and we can price the job. Prefer to skip the form?{' '}
+                <a href={SMS_HREF} onClick={() => Analytics.smsClick()} className="font-black text-brand-orange underline underline-offset-4">
+                  Text us a photo instead
+                </a>
+                .
+              </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-12 max-w-3xl mx-auto">
-              {/* Row 1: Name + Phone */}
-              <div className="grid md:grid-cols-2 gap-12">
-                <div className="contact-input-group">
-                  <input required id="name" type="text" name="name" value={form.name} onChange={handleChange} className="contact-input" placeholder=" " />
-                  <span className="contact-bar" />
-                  <label htmlFor="name" className="contact-label">Full Name</label>
-                </div>
-                <div className="contact-input-group">
-                  <input required id="phone" type="tel" name="phone" value={form.phone} onChange={handleChange} className="contact-input" placeholder=" " />
-                  <span className="contact-bar" />
-                  <label htmlFor="phone" className="contact-label">Phone Number</label>
-                </div>
-              </div>
-
-              {/* Row 2: Email */}
+            <form onSubmit={handleSubmit} noValidate className="space-y-10 max-w-3xl mx-auto">
+              {/* 1: Service — easy first, single choice */}
               <div className="contact-input-group">
-                <input required id="email" type="email" name="email" value={form.email} onChange={handleChange} className="contact-input" placeholder=" " />
-                <span className="contact-bar" />
-                <label htmlFor="email" className="contact-label">Email Address</label>
-              </div>
-
-              {/* Row 3: Service */}
-              <div className="contact-input-group">
-                <select required id="service" name="service" value={form.service} onChange={handleChange} className="contact-input appearance-none cursor-pointer uppercase tracking-widest">
+                <select
+                  id="service" name="service" value={form.service} onChange={handleChange}
+                  aria-invalid={!!errors.service} aria-describedby={errors.service ? 'service-error' : undefined}
+                  className="contact-input appearance-none cursor-pointer uppercase tracking-widest"
+                >
                   <option value="" disabled hidden> </option>
                   <option>Full Garage Reboot</option>
                   <option>Junk Removal (Commercial/Res)</option>
@@ -1625,31 +1685,86 @@ const ContactForm = () => {
                   <option>Move-Out Service</option>
                 </select>
                 <span className="contact-bar" />
-                <label htmlFor="service" className="contact-label">Service Required</label>
+                <label htmlFor="service" className="contact-label">1 · Service Required</label>
+                {fieldError('service')}
               </div>
 
-              {/* Row 4: Details */}
+              {/* 2: Area */}
               <div className="contact-input-group">
-                <textarea required id="details" rows={4} name="details" value={form.details} onChange={handleChange} className="contact-input" placeholder=" " />
+                <input
+                  id="area" type="text" name="area" value={form.area} onChange={handleChange}
+                  autoComplete="postal-code" placeholder=" "
+                  aria-invalid={!!errors.area} aria-describedby={errors.area ? 'area-error' : undefined}
+                  className="contact-input"
+                />
                 <span className="contact-bar" />
-                <label htmlFor="details" className="contact-label">Details & Location</label>
+                <label htmlFor="area" className="contact-label">2 · Neighbourhood or Postal Code</label>
+                {fieldError('area')}
               </div>
 
-              {/* Photos note */}
+              {/* 3: Details (optional — a photo by text works too) */}
+              <div className="contact-input-group">
+                <textarea id="details" rows={3} name="details" value={form.details} onChange={handleChange} className="contact-input" placeholder=" " />
+                <span className="contact-bar" />
+                <label htmlFor="details" className="contact-label">3 · What Needs to Go? (Optional)</label>
+              </div>
+
+              {/* 4+5: Name + Phone */}
+              <div className="grid md:grid-cols-2 gap-10">
+                <div className="contact-input-group">
+                  <input
+                    id="name" type="text" name="name" value={form.name} onChange={handleChange}
+                    autoComplete="name" placeholder=" "
+                    aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined}
+                    className="contact-input"
+                  />
+                  <span className="contact-bar" />
+                  <label htmlFor="name" className="contact-label">4 · Full Name</label>
+                  {fieldError('name')}
+                </div>
+                <div className="contact-input-group">
+                  <input
+                    id="phone" type="tel" name="phone" value={form.phone} onChange={handleChange}
+                    autoComplete="tel" inputMode="tel" placeholder=" "
+                    aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'phone-error' : undefined}
+                    className="contact-input"
+                  />
+                  <span className="contact-bar" />
+                  <label htmlFor="phone" className="contact-label">5 · Phone Number</label>
+                  {fieldError('phone')}
+                </div>
+              </div>
+
+              {/* 6: Email — optional, last */}
+              <div className="contact-input-group">
+                <input
+                  id="email" type="email" name="email" value={form.email} onChange={handleChange}
+                  autoComplete="email" inputMode="email" placeholder=" "
+                  aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-error' : undefined}
+                  className="contact-input"
+                />
+                <span className="contact-bar" />
+                <label htmlFor="email" className="contact-label">6 · Email (Optional)</label>
+                {fieldError('email')}
+              </div>
+
               <p className="text-sm text-gray-500 font-medium text-center">
-                📷 Have garage photos? Text them to us after submitting — we'll reference them in your quote.
+                📷 Have garage photos? Text them to {PHONE_DISPLAY} — we will reference them in your quote.
+                Your details are used only to prepare your quote.
               </p>
 
               {status === 'error' && (
-                <p className="text-red-500 text-sm font-bold text-center -mt-4">
-                  {errorMsg ? `Error: ${errorMsg}` : 'Something went wrong — please try again or call us directly.'}
+                <p role="alert" className="text-red-600 text-sm font-bold text-center -mt-4">
+                  Something went wrong sending that — please try again, or call{' '}
+                  <a href={TEL_HREF} onClick={() => Analytics.phoneClick()} className="underline">{PHONE_DISPLAY}</a>.
+                  {errorMsg ? ` (${errorMsg})` : ''}
                 </p>
               )}
 
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="w-full bg-brand-navy text-white py-6 rounded-xl font-black text-2xl uppercase tracking-widest hover:bg-brand-orange transition-all shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] hover:translate-x-1 hover:translate-y-1 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-x-0 disabled:translate-y-0 disabled:shadow-none"
+                className="w-full min-h-[56px] bg-brand-navy text-white py-6 rounded-xl font-black text-2xl uppercase tracking-widest hover:bg-brand-orange transition-all shadow-[8px_8px_0px_0px_rgba(0,0,0,0.1)] hover:translate-x-1 hover:translate-y-1 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-x-0 disabled:translate-y-0 disabled:shadow-none"
               >
                 {status === 'sending' ? 'Sending…' : 'Reboot My Garage'}
               </button>
@@ -1675,9 +1790,9 @@ const Footer = () => {
       <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mt-2">From Calgary to anywhere in Alberta.</p>
     </div>
     <div className="border-l-4 border-brand-orange md:border-l md:border-white/20 pl-6 md:pl-8">
-      <p className="text-brand-orange font-black text-[10px] uppercase tracking-[0.2em] mb-2">Customer Score</p>
+      <p className="text-brand-orange font-black text-[10px] uppercase tracking-[0.2em] mb-2">Calgary Owned</p>
       <div className="flex items-center gap-2">
-        <p className="font-black text-3xl md:text-4xl tracking-tighter leading-none">5.0</p>
+        <p className="font-black text-3xl md:text-4xl tracking-tighter leading-none">100%</p>
         <div className="flex text-brand-orange"><Star size={14} fill="currentColor"/><Star size={14} fill="currentColor"/><Star size={14} fill="currentColor"/><Star size={14} fill="currentColor"/><Star size={14} fill="currentColor"/></div>
       </div>
       <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mt-2">Local favorites.</p>
@@ -2131,7 +2246,7 @@ export default function App() {
                <span className="text-brand-orange">★</span>
                <span>Winter-ready storage</span>
                <span className="text-brand-orange">★</span>
-               <span>Calgary's #1 Choice</span>
+               <span>Calgary Owned &amp; Operated</span>
                <span className="text-brand-orange">★</span>
                <span>No more driveway shovelling</span>
                <span className="text-brand-orange">★</span>
@@ -2140,13 +2255,11 @@ export default function App() {
         </div>
       </div>
 
-      <Gallery />
-      <Process />
-      <CrewInAction />
       <Services />
-      <TruckDivider />
-      <Pricing />
-      <ServiceArea />
+      <StoryJourney />
+      <Process />
+      <Gallery />
+      <CrewInAction />
       
       {/* Testimonial Section */}
       <section className="py-20 md:py-32 bg-gray-50 overflow-hidden">
@@ -2201,9 +2314,14 @@ export default function App() {
         </div>
       </section>
 
+      <Pricing />
+      <TruckDivider />
+      <ServiceArea />
       <ContactForm />
       </main>
       <Footer />
+      <div className="h-[76px] md:hidden" aria-hidden="true" />
+      <StickyMobileBar />
     </div>
   );
 }
