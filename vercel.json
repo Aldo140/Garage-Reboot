@@ -1,3 +1,220 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "installCommand": "npm install",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/didsbury",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/olds",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/innisfail",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/red-deer",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/lacombe",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/sylvan-lake",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/ponoka",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/wetaskiwin",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/camrose",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/sundre",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/de-winton",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/nanton",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/vulcan",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/claresholm",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/fort-macleod",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/lethbridge",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/coaldale",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/taber",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/cardston",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/gleichen",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/bassano",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/brooks",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/medicine-hat",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/beiseker",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/three-hills",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/trochu",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/drumheller",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/stettler",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/canmore",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/banff",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/rocky-mountain-house",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/bragg-creek",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/millarville",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/black-diamond",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/turner-valley",
+      "destination": "/service-areas#long-distance",
+      "permanent": true
+    },
+    {
+      "source": "/communities",
+      "destination": "/service-areas",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
 }
