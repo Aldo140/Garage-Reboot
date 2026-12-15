@@ -53,6 +53,8 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l7 7-7 7-1.4-1.4 4.6-4.6H4v-2h12.2l-4.6-4.6z"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',
+  power: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M7 6.3a7.5 7.5 0 1 0 10 0"/></svg>',
   camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1.6 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.4zm3 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>',
   tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zm4.5-6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>',
   truck: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h12v10h1V8h4l3 4v5h-2a2.5 2.5 0 0 1-5 0H9a2.5 2.5 0 0 1-5 0H2zm15 4.5V12h3l-1.8-2.5zM6.5 16.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm11 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
@@ -70,9 +72,9 @@ const NAV = [
 const header = (current) => `
 <header class="hdr">
   <div class="wrap hdr-in">
-    <a class="brand" href="/" aria-label="Garage Reboot home"><img src="/img/logo-160.png" width="44" height="44" alt=""><span>Garage <b>Reboot</b></span></a>
+    <a class="brand" href="/" aria-label="Garage Reboot home"><img src="/img/logo-160.png" width="46" height="46" alt=""><span class="brand-w"><span class="brand-n">Garage<b>Reboot</b></span><span class="brand-t">Calgary's local choice</span></span></a>
     <nav class="nav" aria-label="Main">${NAV.map(([h, l]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
-    <a class="hdr-call" href="${tel}" data-ev="phone_click">${ICON.phone}<span>${BIZ.phoneDisplay}</span></a>
+    <a class="btn btn-o hdr-cta" href="/#quote" data-ev="quote_jump" data-src="header">Free quote</a>
     <details class="menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary>
       <div class="menu-panel">
         ${[...NAV, ['/services', 'All services'], ['/#quote', 'Free quote']].map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}
@@ -84,9 +86,8 @@ const header = (current) => `
 
 const actionBar = `
 <div class="abar" role="region" aria-label="Contact Garage Reboot">
-  <a href="${tel}" data-ev="phone_click">${ICON.phone}<span>Call</span></a>
-  <a href="${sms}" data-ev="sms_click" class="abar-txt">${ICON.camera}<span>Text a photo</span></a>
-  <a href="#quote" data-ev="quote_jump">${ICON.form}<span>Quote</span></a>
+  <a href="${tel}" data-ev="phone_click" data-src="sticky_bar">${ICON.phone}<span>Call now<small>${BIZ.phoneDisplay}</small></span></a>
+  <a href="${sms}" data-ev="sms_click" data-src="sticky_bar">${ICON.camera}<span>Text a photo<small>For a quote</small></span></a>
 </div>`;
 
 const ctaRow = (src) => `
@@ -95,7 +96,8 @@ const ctaRow = (src) => `
   <a class="btn btn-w" href="${tel}" data-ev="phone_click" data-src="${src}">${ICON.phone}<span>Call ${BIZ.phoneDisplay}</span></a>
 </div>`;
 
-const proof = `<ul class="proof">${['Junk removal from $80', 'Dump fees included', 'Same-day when a crew is free', 'Calgarian owned'].map((t) => `<li>${ICON.check}${t}</li>`).join('')}</ul>`;
+const strip = `<div class="strip"><ul class="wrap">${['Junk removal from $80', 'Dump fees included', 'Same-day when a crew is free', 'Calgarian owned'].map((t) => `<li>${ICON.star}${t}</li>`).join('')}</ul></div>`;
+const accent = (h) => esc(h).replace(/(Calgary)(?![\s\S]*Calgary)/, '<em>$1</em>');
 
 const truckSvg = (fill) => {
   const w = Math.round(118 * fill);
@@ -167,7 +169,7 @@ const footer = () => `
 <footer class="ftr">
   <div class="wrap ftr-grid">
     <div>
-      <a class="brand brand-f" href="/"><img src="/img/logo-160.png" width="44" height="44" alt=""><span>Garage <b>Reboot</b></span></a>
+      <a class="brand" href="/" aria-label="Garage Reboot home"><img src="/img/logo-160.png" width="46" height="46" alt=""><span class="brand-w"><span class="brand-n">Garage<b>Reboot</b></span><span class="brand-t">Calgary's local choice</span></span></a>
       <p>Junk removal, garage cleanouts and small moves in Calgary and the towns around it.</p>
       <p><a href="${tel}" data-ev="phone_click">${BIZ.phoneDisplay}</a><br>${BIZ.hours.map((h) => `${h.days}: ${h.time}`).join('<br>')}</p>
       <p><a href="${BIZ.gbp}" rel="noopener">Google</a> · <a href="${BIZ.facebook}" rel="noopener">Facebook</a> · <a href="${BIZ.reviewLink}" rel="noopener" data-ev="review_click">Leave a review</a></p>
@@ -212,7 +214,7 @@ const JS = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
 fs.writeFileSync(path.join(OUT, 'app.js'), JS);
 
 const pages = [];
-function page({ path: p, title, desc, body, ld = [], current, noindex = false, preload }) {
+function page({ path: p, title, desc, body, ld = [], current, noindex = false, preload, cls = '' }) {
   const html = `<!doctype html>
 <html lang="en-CA">
 <head>
@@ -227,15 +229,15 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robo
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url(p)}"><meta property="og:image" content="${SITE_URL}/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/logo-160.png">
-${preload ? `<link rel="preload" as="image" href="/img/${preload}-960.webp" imagesrcset="${WIDTHS.map((w) => `/img/${preload}-${w}.webp ${w}w`).join(', ')}" imagesizes="(min-width: 900px) 50vw, 100vw">` : ''}
+${preload ? `<link rel="preload" as="image" href="/img/${preload}-960.webp" imagesrcset="${WIDTHS.map((w) => `/img/${preload}-${w}.webp ${w}w`).join(', ')}" imagesizes="(min-width: 900px) 52vw, 100vw">` : ''}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>${CSS}</style>
 ${[bizLd, ...ld].map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 <script async src="https://www.googletagmanager.com/gtag/js?id=${BIZ.ga}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${BIZ.ga}');</script>
 </head>
-<body>
+<body${cls ? ` class="${cls}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 ${header(current)}
 <main id="main">
@@ -254,28 +256,48 @@ ${actionBar}
 
 const svcCards = (list = SERVICES) => `<div class="cards">${list.map((s) => `
   <a class="card" href="/${s.slug}">
-    ${picture(s.img, '', { sizes: '(min-width: 900px) 30vw, 90vw' })}
-    <span class="card-t">${esc(s.short)}</span>
+    <span class="card-t">${esc(s.short)}</span>${ICON.arrow}
     <span class="card-d">${esc(s.desc.split('. ')[0])}.</span>
   </a>`).join('')}</div>`;
 
 const townChips = () => `<div class="chips">${TOWNS.map((t) => `<a href="/${t.slug}">${ICON.pin}${t.name}<small>${t.drive} min</small></a>`).join('')}</div>`;
 
-const beforeAfter = `
-<div class="ba" data-ba>
-  ${picture('garage-after', 'The same garage after a Garage Reboot cleanout: empty, swept, shelves organized', { eager: true, cls: 'ba-img' })}
-  <div class="ba-before">${picture('garage-before', 'A Calgary garage packed with boxes, bikes and clutter before the cleanout', { eager: true, cls: 'ba-img' })}</div>
-  <span class="ba-tag ba-l">Before</span><span class="ba-tag ba-r">After</span>
-  <input type="range" min="0" max="100" value="52" aria-label="Drag to compare before and after">
-  <span class="ba-handle" aria-hidden="true"></span>
+// ---------- HOME ----------
+const heroImg = (name, alt) => `<img class="hh-img" src="/img/${name}-960.webp" srcset="${WIDTHS.map((w) => `/img/${name}-${w}.webp ${w}w`).join(', ')}" sizes="(min-width: 900px) 52vw, 100vw" width="1400" height="933" alt="${esc(alt)}" fetchpriority="high" decoding="async">`;
+const MQ = ['Mini load from $80', 'Quarter truck from $150', 'Half truck from $250', 'Full truck from $400', 'Dump fees included', 'Same-day when a crew is free', 'Calgarian owned'];
+const mqRun = `<span>${MQ.map((t) => `${t}<i>★</i>`).join('')}</span>`;
+const STEP_IMG = { quote: 'images/illustrations/process-quote.png', reboot: 'images/illustrations/process-reboot.png', done: 'images/illustrations/process-complete.png' };
+for (const [name, rel] of Object.entries(STEP_IMG)) await sharp(path.join(REPO, rel)).resize({ width: 640 }).webp({ quality: 80 }).toFile(path.join(OUT, 'img', `step-${name}.webp`));
+
+const truckPicker = `
+<div class="tl">
+  ${PRICES.haul.map((p, i) => `<input type="radio" name="tl" id="tl${i + 1}"${p.popular ? ' checked' : ''}>`).join('')}
+  <div class="tl-tabs">${['Mini', 'Quarter', 'Half', 'Full'].map((l, i) => `<label for="tl${i + 1}">${l}</label>`).join('')}</div>
+  <svg class="tl-truck" viewBox="0 0 320 150" aria-hidden="true">
+    <rect x="14" y="16" width="196" height="92" class="tl-fill"/>
+    <rect x="10" y="12" width="204" height="100" rx="6" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path d="M62 16v92M112 16v92M162 16v92" stroke="currentColor" stroke-width="2" stroke-dasharray="3 7" opacity=".35"/>
+    <path class="tl-cab" d="M222 46h44c5 0 9 2 12 6l26 32c2 3 3 6 3 9v19h-85z"/>
+    <path class="tl-win" d="M234 58h30l22 28h-52z"/>
+    <rect x="6" y="110" width="304" height="9" rx="3" fill="currentColor"/>
+    <circle cx="66" cy="124" r="19" fill="currentColor"/><circle cx="66" cy="124" r="8" fill="#fff"/>
+    <circle cx="262" cy="124" r="19" fill="currentColor"/><circle cx="262" cy="124" r="8" fill="#fff"/>
+  </svg>
+  ${PRICES.haul.map((p, i) => `<div class="tl-panel tl-p${i + 1}">
+    <h3>${p.name}${p.popular ? ', most booked' : ''}</h3>
+    <p class="tl-price">${p.range.replace(' to ', '<small>to</small>')}</p>
+    <p>${p.desc}</p>
+    <p class="tl-crew">${p.crew}, dump fees included</p>
+  </div>`).join('')}
+  <div class="tl-cta"><a class="btn btn-o" href="${sms}" data-ev="sms_click" data-src="home_truck">${ICON.camera}<span>Text a photo of your pile</span></a></div>
 </div>`;
 
-// ---------- HOME ----------
 page({
   path: '/',
+  cls: 'home',
   title: 'Junk Removal & Garage Cleanouts Calgary | From $80 | Garage Reboot',
   desc: 'Calgary junk removal and garage cleanouts from $80, dump fees included. Two-person crew, same-day when available. Text a photo for a price: (587) 229-0648.',
-  preload: 'garage-after',
+  preload: 'garage-before',
   current: '/',
   ld: [faqLd([
     ['How much does junk removal cost in Calgary?', 'Garage Reboot prices by truck volume with dump fees included: a mini load is $80 to $120, a quarter truck $150 to $200, a half truck $250 to $350 and a full truck $400 to $600.'],
@@ -283,64 +305,75 @@ page({
     ['What areas do you serve?', `Calgary plus ${TOWNS.map((t) => t.name).join(', ')}, and longer trips across southern Alberta on request.`],
   ])],
   body: `
-<section class="hero">
-  <div class="wrap hero-in">
-    <div class="hero-copy">
-      <p class="kicker">${ICON.truck} Calgary junk removal &amp; garage cleanouts</p>
-      <h1>Your garage back. <em>Today.</em></h1>
-      <p class="lede">Two people, one truck, everything gone. You point, we lift, load and haul. Priced by how much of the truck you fill, with dump fees already in the price.</p>
-      ${ctaRow('home_hero')}
-      ${proof}
+<section class="hh">
+  <div class="hh-top">
+    <div class="hh-stage" data-reboot>
+      ${heroImg('garage-after', 'The same Calgary garage after a Garage Reboot cleanout: empty floor, swept, shelves in order')}
+      <div class="hh-before">${heroImg('garage-before', 'A Calgary garage packed with boxes, bikes and bags before the cleanout')}</div>
+      <span class="hh-tag hh-tag-b">Before</span><span class="hh-tag hh-tag-a">After</span>
+      <span class="hh-line" aria-hidden="true"></span>
+      <span class="hh-knob" aria-hidden="true">${ICON.power}</span>
+      <span class="hh-hint" aria-hidden="true">Drag to reboot it</span>
+      <input type="range" min="0" max="100" value="100" aria-label="Drag to compare the garage before and after">
     </div>
-    <div class="hero-media">${beforeAfter}</div>
+    <div class="hh-copy wrap">
+      <p class="hh-loc">Calgary junk removal and garage cleanouts</p>
+      <h1><span class="hh-l1">Reboot</span><span class="hh-l2">your garage.</span></h1>
+      <p class="hh-sub">Two of us, one truck, everything gone. <b>From $80, dump fees included.</b> Same-day when a crew is free.</p>
+      <div class="hh-ctas">
+        <a class="btn btn-o" href="${sms}" data-ev="sms_click" data-src="home_hero">${ICON.camera}<span>Text a photo</span></a>
+        <a class="btn btn-w" href="${tel}" data-ev="phone_click" data-src="home_hero">${ICON.phone}<span>Call now</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="hh-mq" aria-hidden="true"><div>${mqRun}${mqRun}</div></div>
+</section>
+
+<section class="sec">
+  <div class="wrap tl-wrap">
+    <div class="head rv"><h2>Pay by the <em>truckload</em></h2><p>One price covers the crew, the truck, the loading and the landfill fees. Tap a size to see what it holds, or text a photo and we will tell you which one you are.</p>
+    <p class="note">Only need muscle? Labour-only is ${PRICES.labour[0].range} for two hours with two people. <a href="/pricing">See all pricing</a></p></div>
+    <div class="rv">${truckPicker}</div>
+  </div>
+</section>
+
+<section class="sec haul">
+  <div class="wrap">
+    <div class="head rv"><h2>What we <em>haul</em></h2><p>From one couch to a whole house.</p></div>
+    <ul class="haul-list rv">${SERVICES.map((s) => `<li><a href="/${s.slug}"><b>${esc(s.short)}</b><small>${esc(s.desc.split('. ')[0].replace(/\.$/, ''))}.</small>${ICON.arrow}</a></li>`).join('')}</ul>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
-    <div class="head"><h2>Pay for the space it takes. Nothing else.</h2><p>Every price includes the crew, the truck, loading and the landfill fees. Text a photo and we will tell you which one you are.</p></div>
-    ${priceCards()}
-    <p class="note">Only need muscle? Labour-only is ${PRICES.labour[0].range} for two hours with two people. <a href="/pricing">See all pricing</a></p>
-  </div>
-</section>
-
-<section class="sec alt">
-  <div class="wrap">
-    <div class="head"><h2>What we clear</h2><p>From a single couch to a whole house.</p></div>
-    ${svcCards()}
-  </div>
-</section>
-
-<section class="sec steps-sec">
-  <div class="wrap">
-    <div class="head"><h2>Three texts and your space is back</h2></div>
-    <div class="steps">
-      <div class="step">${ICON.camera}<h3>Send a photo</h3><p>Text a picture of the pile, the garage or the room. A rough description works too.</p></div>
-      <div class="step">${ICON.tag}<h3>Get a price range</h3><p>We reply with a range and the next opening. Same day when a crew is free.</p></div>
-      <div class="step">${ICON.truck}<h3>Watch it go</h3><p>We confirm the price on site, load everything, donate what we can, and sweep up.</p></div>
+    <div class="head rv"><h2>Three texts. <em>Space back.</em></h2></div>
+    <div class="hsteps rv">
+      <div class="hstep"><img src="/img/step-quote.webp" width="640" height="512" alt="" loading="lazy"><h3>Send a photo</h3><p>Text a picture of the pile, the garage or the room. A rough description works too.</p></div>
+      <div class="hstep"><img src="/img/step-reboot.webp" width="640" height="512" alt="" loading="lazy"><h3>Get your price</h3><p>We reply with a range and the next opening. The price is confirmed on site before we lift anything.</p></div>
+      <div class="hstep"><img src="/img/step-done.webp" width="640" height="512" alt="" loading="lazy"><h3>Watch it go</h3><p>We load everything, donate what we can, haul the rest and sweep up. You park inside again.</p></div>
     </div>
   </div>
 </section>
 
 <section class="sec alt">
   <div class="wrap split">
-    <div>
-      <h2>Calgary and the towns around it</h2>
+    <div class="rv">
+      <h2>Calgary and the <em>towns around it</em></h2>
       <p>Every quadrant of Calgary, plus the towns we drive to every week. Longer trips across southern Alberta are quoted with distance included.</p>
       <p><a class="link" href="/service-areas">All service areas ${ICON.arrow}</a></p>
     </div>
-    ${townChips()}
+    <div class="rv">${townChips()}</div>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap split">
-    <div>
-      <h2>Thinking of hauling it to the dump yourself?</h2>
+    <div class="rv">
+      <h2>Hauling it to the <em>dump yourself?</em></h2>
       <p>Here is what the City of Calgary charges in 2026, where the three landfills are, and what you can drop off for free. Useful whether you book us or not.</p>
       <p><a class="link" href="/calgary-dump-guide">Read the Calgary dump guide ${ICON.arrow}</a></p>
     </div>
-    <table class="rates"><caption>City of Calgary landfill, residential, 2026</caption><tbody>${CALGARY_DUMP.rates.slice(0, 4).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>
+    <table class="rates rv"><caption>City of Calgary landfill, residential, 2026</caption><tbody>${CALGARY_DUMP.rates.slice(0, 4).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>
   </div>
 </section>
 
@@ -355,6 +388,7 @@ ${quoteForm('home')}
 `,
 });
 
+
 // ---------- SERVICES ----------
 for (const s of SERVICES) {
   const bc = [['/', 'Home'], ['/services', 'Services'], [`/${s.slug}`, s.short]];
@@ -362,7 +396,6 @@ for (const s of SERVICES) {
     path: `/${s.slug}`,
     title: s.title,
     desc: s.desc,
-    preload: s.img,
     current: `/${s.slug}`,
     ld: [crumbLd(bc), serviceLd(s.short, 'Calgary', `/${s.slug}`), faqLd(s.faqs)],
     body: `
@@ -370,14 +403,13 @@ ${crumbs(bc)}
 <section class="phero">
   <div class="wrap phero-in">
     <div>
-      <h1>${esc(s.h1)}</h1>
+      <h1>${accent(s.h1)}</h1>
       <p class="lede">${esc(s.lead)}</p>
       ${ctaRow(s.slug)}
-      ${proof}
     </div>
-    <div class="phero-img">${picture(s.img, `${s.short} by Garage Reboot in Calgary`, { eager: true })}</div>
   </div>
 </section>
+${strip}
 ${s.body.map(([h, p, list], i) => `
 <section class="sec${i % 2 ? ' alt' : ''}"><div class="wrap narrow">
   <h2>${esc(h)}</h2>
@@ -442,7 +474,7 @@ ${crumbs([['/', 'Home'], ['/calgary-dump-guide', 'Calgary dump guide']])}
   <h2>When a dump run stops making sense</h2>
   <p>For a few bags in your own vehicle, the $25 flat rate is hard to beat. Once you need a truck or trailer, more than one trip, a fridge surcharge, or the $275 hard-to-handle charge for a bulky load, a crew that loads it for you is often close in price and saves the day. Our prices start at $80 with dump fees included. <a href="/junk-removal-cost-calgary">Compare the costs side by side</a>.</p>
 </div></article>
-<section class="sec alt"><div class="wrap center"><h2>Rather not make the trip?</h2><p>Text a photo and get a price in minutes.</p>${ctaRow('dump_guide')}</div></section>
+<section class="sec band"><div class="wrap center"><h2>Rather not make the trip?</h2><p>Text a photo and get a price in minutes.</p>${ctaRow('dump_guide')}</div></section>
 ${quoteForm('calgary-dump-guide')}`;
 page({ path: '/calgary-dump-guide', title: GUIDES[0].title, desc: GUIDES[0].desc, current: '/calgary-dump-guide', ld: [crumbLd([['/', 'Home'], ['/calgary-dump-guide', 'Calgary dump guide']]), { '@context': 'https://schema.org', '@type': 'Article', headline: GUIDES[0].h1, dateModified: BUILD_DATE, author: { '@id': BIZ_ID }, publisher: { '@id': BIZ_ID } }], body: dumpGuideBody });
 
@@ -461,7 +493,7 @@ ${crumbs([['/', 'Home'], ['/junk-removal-cost-calgary', 'Junk removal cost']])}
   <h2>Quick answer</h2>
   <ul class="ticks">${['A few bags and you own a truck: drive it to the landfill yourself.', 'A one-time garage, basement or yard cleanup: a crew is usually close in price and done in a few hours.', 'A multi-day renovation: rent a bin, then call a crew for the bulky leftovers.', 'Just need hands, no disposal: book labour only from $120 for two hours.'].map((li) => `<li>${ICON.check}${li}</li>`).join('')}</ul>
 </div></article>
-<section class="sec alt"><div class="wrap center"><h2>Want an exact number for your pile?</h2><p>Text a photo. It takes a minute.</p>${ctaRow('cost_guide')}</div></section>
+<section class="sec band"><div class="wrap center"><h2>Want an exact number for your pile?</h2><p>Text a photo. It takes a minute.</p>${ctaRow('cost_guide')}</div></section>
 ${quoteForm('junk-removal-cost-calgary')}`;
 page({ path: '/junk-removal-cost-calgary', title: GUIDES[1].title, desc: GUIDES[1].desc, current: '/junk-removal-cost-calgary', ld: [crumbLd([['/', 'Home'], ['/junk-removal-cost-calgary', 'Junk removal cost']]), { '@context': 'https://schema.org', '@type': 'Article', headline: GUIDES[1].h1, dateModified: BUILD_DATE, author: { '@id': BIZ_ID }, publisher: { '@id': BIZ_ID } }], body: costBody });
 
@@ -485,14 +517,13 @@ ${crumbs(bc)}
   <div class="wrap phero-in">
     <div>
       <p class="kicker">${ICON.pin} ${t.drive} min from Calgary, ${esc(t.dir)}</p>
-      <h1>Junk removal and cleanouts in ${t.name}</h1>
+      <h1>Junk removal and cleanouts in <em>${t.name}</em></h1>
       <p class="lede">${esc(t.intro)}</p>
       ${ctaRow(`town_${t.slug}`)}
-      ${proof}
     </div>
-    <div class="phero-img">${picture('garage-haul', `Garage Reboot crew hauling junk, serving ${t.name}`, { eager: true })}</div>
   </div>
 </section>
+${strip}
 <section class="sec"><div class="wrap narrow">
   <h2>${esc(t.disposal.title)}</h2>
   <p>${esc(t.disposal.text)}</p>
